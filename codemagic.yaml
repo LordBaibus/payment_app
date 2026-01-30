@@ -1,3 +1,7 @@
+# 1. Top-level integration is required for 'auth: integration' to work
+integrations:
+  app_store_connect: "Your_Integration_Name"
+
 workflows:
   ios-payment-app-pipeline:
     name: iOS Release Pipeline
@@ -5,12 +9,12 @@ workflows:
     instance_type: mac_mini_m1
     environment:
       groups:
-        - app_store_credentials # Ensure BUNDLE_ID is defined inside this group in Codemagic UI
+        - app_store_credentials
       vars:
         XCODE_WORKSPACE: "ios/Runner.xcworkspace"
         XCODE_SCHEME: "Runner"
-        APP_STORE_APPLE_ID: 1234567890 # Your numeric Apple App ID
-        BUNDLE_ID: "com.your.bundleid" # Explicitly define or move to groups
+        APP_STORE_APPLE_ID: 1234567890 # Numeric ID from App Store Connect
+        BUNDLE_ID: "com.your.bundleid"
       flutter: stable
       xcode: latest
       cocoapods: default
@@ -18,18 +22,21 @@ workflows:
     triggering:
       events:
         - push
-      branch_filters:
-        - target: main
+      # If YAML validation fails on branch logic, set branch filters in the Codemagic UI instead.
 
     scripts:
       - name: Install CocoaPods
         script: |
           cd ios && pod install
 
+      - name: Increment Build Number
+        script: |
+          # Automatically increments build number to prevent TestFlight rejection
+          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID") + 1))
+
       - name: Set up code signing
         script: |
           keychain initialize
-          # Note: $BUNDLE_ID must be available in your environment variables
           app-store-connect fetch-signing-files "$BUNDLE_ID" --project-id "$APP_STORE_APPLE_ID" --create
           keychain add-certificates
           xcode-project use-profiles
@@ -41,11 +48,8 @@ workflows:
 
     artifacts:
       - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
 
     publishing:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
-        beta_groups:
-          - External Testers
