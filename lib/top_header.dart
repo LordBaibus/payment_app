@@ -1,15 +1,14 @@
 import 'package:flutter/cupertino.dart';
+import 'app_state.dart';
 
 class TopHeader extends StatelessWidget {
   final String accountName;
-  final double totalCredit;
   final VoidCallback? onTap;
 
   const TopHeader({
     super.key,
     required this.accountName,
-    required this.totalCredit,
-    this.onTap,
+    this.onTap, required double totalCredit,
   });
 
   @override
@@ -25,6 +24,7 @@ class TopHeader extends StatelessWidget {
             size: 50,
             color: CupertinoColors.systemGrey,
           ),
+
           GestureDetector(
             onTap: onTap,
             child: Container(
@@ -49,7 +49,7 @@ class TopHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    totalCredit.toStringAsFixed(2),
+                    AppState.totalCredit.toStringAsFixed(2),
                     style: const TextStyle(
                       color: CupertinoColors.white,
                       fontSize: 18,
