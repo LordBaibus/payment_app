@@ -222,7 +222,7 @@ class _TopUpPageState extends State<TopUpPage> {
 
   Widget _presetAmountButtons() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         _presetButton(200),
         _presetButton(500),
