@@ -1,0 +1,51 @@
+workflows:
+  ios-payment-app-pipeline:
+    name: iOS Release Pipeline
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    environment:
+      groups:
+        - app_store_credentials # Create this group in Codemagic UI
+      vars:
+        XCODE_WORKSPACE: "ios/Runner.xcworkspace"
+        XCODE_SCHEME: "Runner"
+        APP_ID: 1234567890 # Replace with your Apple App ID
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+
+    triggering:
+      events:
+        - push
+      branch_filters:
+        - target: main
+
+    scripts:
+      - name: Install CocoaPods
+        script: |
+          cd ios && pod install
+
+      - name: Set up code signing
+        script: |
+          # Automatically fetches certificates and profiles from Apple
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --project-id "$APP_ID" --create
+          keychain add-certificates
+          xcode-project use-profiles
+
+      - name: Build iOS IPA
+        script: |
+          # Build and sign the IPA
+          flutter build ipa --release \
+            --export-options-plist=$HOME/export_options.plist
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - External Testers
