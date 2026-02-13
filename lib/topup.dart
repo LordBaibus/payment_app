@@ -43,16 +43,22 @@ class _TopUpPageState extends State<TopUpPage> {
       final invoiceData = await _createInvoice(topupAmount);
       if (!mounted) return;
 
-      if (Navigator.canPop(context)) Navigator.pop(context); // close loading dialog
-
       _startStatusPolling(invoiceData['id']);
 
       await Navigator.push(
         context,
         CupertinoPageRoute(
-          builder: (_) => PaymentPage(paymentLink: invoiceData['invoice_url']),
+          builder: (_) => PaymentPage(
+            paymentLink: invoiceData['invoice_url'],
+            onPageLoaded: () {
+              if (Navigator.of(context, rootNavigator: true).canPop()) {
+                Navigator.of(context, rootNavigator: true).pop(); // closes waiting dialog
+              }
+            },
+          ),
         ),
       );
+
 
       // Stop polling after returning from payment
       _pollingTimer?.cancel();
@@ -285,8 +291,13 @@ class _TopUpPageState extends State<TopUpPage> {
 // ======================
 class PaymentPage extends StatefulWidget {
   final String paymentLink;
+  final VoidCallback onPageLoaded; // 🔴 ADD THIS
 
-  const PaymentPage({super.key, required this.paymentLink});
+  const PaymentPage({
+    super.key,
+    required this.paymentLink,
+    required this.onPageLoaded,
+  });
 
   @override
   State<PaymentPage> createState() => _PaymentPageState();
@@ -298,10 +309,19 @@ class _PaymentPageState extends State<PaymentPage> {
   @override
   void initState() {
     super.initState();
+
     controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageFinished: (url) {
+            widget.onPageLoaded(); // 🔴 Tell parent to close dialog
+          },
+        ),
+      )
       ..loadRequest(Uri.parse(widget.paymentLink));
   }
+
 
   @override
   Widget build(BuildContext context) {
