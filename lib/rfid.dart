@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'topup.dart';
 import 'top_header.dart';
-import 'app_state.dart';
+import 'package:hive/hive.dart';
 
 class RFIDPage extends StatefulWidget {
   const RFIDPage({super.key});
@@ -12,6 +12,20 @@ class RFIDPage extends StatefulWidget {
 
 class _RFIDPageState extends State<RFIDPage> {
   double totalCredit = 0.0;
+  final box = Hive.box("database");
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStoredCredit();
+  }
+
+  void _loadStoredCredit() {
+    final stored = box.get("totalCredit", defaultValue: 0.0);
+    setState(() {
+      totalCredit = stored;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +44,13 @@ class _RFIDPageState extends State<RFIDPage> {
                 );
 
                 if (result != null && result > 0) {
+                  final newTotal = totalCredit + result;
+
                   setState(() {
-                    totalCredit += result;
+                    totalCredit = newTotal;
                   });
+
+                  box.put("totalCredit", newTotal);
                 }
               },
             ),

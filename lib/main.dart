@@ -1,12 +1,20 @@
 import 'package:flutter/cupertino.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+
+import 'auth.dart';
 import 'rfid.dart';
 import 'inbox.dart';
 import 'home.dart';
 import 'help.dart';
 import 'account.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Hive.initFlutter();
+  await Hive.openBox("database");
+
+  runApp(const AuthWrapper());
 }
 
 class MyApp extends StatefulWidget {
@@ -26,8 +34,8 @@ class _MyAppState extends State<MyApp> {
       ),
       home: CupertinoTabScaffold(
         tabBar: CupertinoTabBar(
-          height: 65, // taller tab bar
-          backgroundColor: const Color(0xFF0A1F44), // navy blue
+          height: 65,
+          backgroundColor: const Color(0xFF0A1F44),
           activeColor: CupertinoColors.white,
           inactiveColor: CupertinoColors.systemGrey3,
           items: const [

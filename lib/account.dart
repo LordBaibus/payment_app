@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'auth.dart';
 
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
@@ -62,12 +63,18 @@ class AccountPage extends StatelessWidget {
                     ),
                     _divider(),
                     _rowItem(
-                      icon: CupertinoIcons.lock,
-                      title: 'Login and Security',
-                      subtitle:
-                      'Change your password and enable or disable your biometrics log in option',
-                      onTap: () {},
+                      icon: CupertinoIcons.lock_shield,
+                      title: 'Login & Security',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          CupertinoPageRoute(
+                            builder: (_) => const LoginSecurity(),
+                          ),
+                        );
+                      },
                     ),
+
                     _divider(),
                     _rowItem(
                       icon: CupertinoIcons.creditcard,
@@ -118,7 +125,33 @@ class AccountPage extends StatelessWidget {
                 child: _rowItem(
                   icon: CupertinoIcons.square_arrow_right,
                   title: 'Log out',
-                  onTap: () {},
+                  onTap: () {
+                    showCupertinoDialog(
+                      context: context,
+                      builder: (context) => CupertinoAlertDialog(
+                        title: const Text("Log Out"),
+                        content: const Text("Are you sure you want to log out?"),
+                        actions: [
+                          CupertinoDialogAction(
+                            child: const Text("Cancel"),
+                            onPressed: () {
+                              Navigator.pop(context); // just close dialog
+                            },
+                          ),
+                          CupertinoDialogAction(
+                            isDestructiveAction: true,
+                            child: const Text("Log Out"),
+                            onPressed: () {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                CupertinoPageRoute(builder: (_) => const Login()),
+                                    (route) => false, // remove ALL previous pages
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
             ],

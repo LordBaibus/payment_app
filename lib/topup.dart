@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:webview_flutter/webview_flutter.dart';
 import 'app_state.dart';
+import 'package:hive/hive.dart';
+
 
 class TopUpPage extends StatefulWidget {
   const TopUpPage({super.key});
@@ -99,10 +101,17 @@ class _TopUpPageState extends State<TopUpPage> {
 
         if (!mounted) return;
 
-        AppState.totalCredit += topupAmount;
+        final box = Hive.box("database");
+
+        double currentCredit = box.get("totalCredit", defaultValue: 0.0);
+
+        double newTotal = currentCredit + topupAmount;
+
+        box.put("totalCredit", newTotal);
 
         if (Navigator.canPop(context)) Navigator.pop(context); // close payment
         if (Navigator.canPop(context)) Navigator.pop(context, topupAmount); // return amount
+
       }
     });
   }
